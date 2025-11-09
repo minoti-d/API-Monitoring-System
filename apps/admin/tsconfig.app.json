@@ -1,0 +1,13 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+      "outDir": "../../dist/apps/admin",
+      "baseUrl": "./src",
+      "paths": {
+        "@libs/*": ["../libs/*"]
+      }
+    },
+    "include": ["src/**/*", "../libs/**/*"],
+    "exclude": ["node_modules", "dist"]
+  }
+  
