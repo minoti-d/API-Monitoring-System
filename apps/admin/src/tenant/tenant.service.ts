@@ -3,7 +3,7 @@ import { RegisterReqDto } from '../../libs/dtos/regsiter.dto';
 import * as bcrypt from 'bcryptjs';
 import { v4 as uuid } from 'uuid';
 import { TenantRepository } from '../../libs/db/repository/tenant.repository';
-import { PostApiEndpoints } from '../../libs/dtos/tenant.dto';
+import { DeleteEndpoint, PostApiEndpoints } from '../../libs/dtos/tenant.dto';
 import { TenantEndpointMapping } from '../../libs/db/entity/tenant-endpoint-mapping.entity';
 import { TenantEndpointRepository } from '../../libs/db/repository/tenant-endpoint-mapping.repository';
 
@@ -76,6 +76,26 @@ export class TenantService {
       return {success: true, endpoint: result}
     } catch (error) {
       throw new HttpException('Failed to persist API Endpoint', HttpStatus.INTERNAL_SERVER_ERROR)
+    }
+  }
+
+  async deleteEndpoint(body: DeleteEndpoint, tenantId: string) {
+    try {
+      const tenant = this.tenantRepository.finTenantByTenantId(tenantId);
+
+      if (!tenant) {
+        throw new HttpException('Tenant does not exist', HttpStatus.NOT_FOUND);
+      }
+
+      const tenantEndpointId = await this.tenantEnpointRepository.getEndpointByTenantIdEndpointMethod(tenantId, body.endpoint, body.method);
+
+      if (!tenantEndpointId) {
+        throw new HttpException('Endpoint does not exists', HttpStatus.NOT_FOUND)
+      }
+
+      this.tenantEnpointRepository.deactivateEndpoint(tenantEndpointId.tenant_endpoint_id);
+    } catch (error) {
+
     }
   }
 }

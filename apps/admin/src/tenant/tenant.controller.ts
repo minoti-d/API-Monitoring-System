@@ -1,10 +1,10 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiBody, ApiResponse } from '@nestjs/swagger';
 // import { RegsiterDto } from '@libs/dtos/regsiter.dto';
 // import { RegsiterDto } from '@apps/admin/libs/dtos/regsiter.dto';
 import { RegisterReqDto, RegisterResDto, RegsiterDto } from '../../libs/dtos/regsiter.dto';
 import { TenantService } from './tenant.service';
-import { PostApiEndpoints } from '../../libs/dtos/tenant.dto';
+import { DeleteEndpoint, PostApiEndpoints } from '../../libs/dtos/tenant.dto';
 import {AuthGuard} from '@nestjs/passport'
 import { AuthenticatedRequest } from '../../libs/common/types/authenticated-request.type';
 // import { SourceTextModule } from 'node:vm';
@@ -70,5 +70,22 @@ export class TenantController {
         return {success: false}
       }
     }
+
+    @ApiResponse({
+      status: 200,
+      description: 'Delete Endpoint'
+    })
+    @Delete('delete-endpoint')
+    @UseGuards(AuthGuard('jwt'))
+    async deleteEndPoint(@Body() dto: DeleteEndpoint, @Req() req: AuthenticatedRequest) {
+      try {
+        this.tenantService.deleteEndpoint(dto, req.user.tenant_id);
+
+        return {success: true}
+      } catch(error) {
+        return {success: false}
+      }
+    }
+
 
 }

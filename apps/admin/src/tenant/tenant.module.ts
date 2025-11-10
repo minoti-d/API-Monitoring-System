@@ -4,11 +4,14 @@ import { Tenants } from '../../libs/db/entity/tenant.entity';
 import { TenantRepository } from '../../libs/db/repository/tenant.repository';
 import { TenantService } from './tenant.service';
 import { TenantController } from './tenant.controller';
+import { TenantEndpointRepository } from '../../libs/db/repository/tenant-endpoint-mapping.repository';
+import { TenantEndpointMapping } from '../../libs/db/entity/tenant-endpoint-mapping.entity';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Tenants])], // 👈 Required for InjectRepository(Tenants)
-  providers: [TenantService, TenantRepository],
+  imports: [TypeOrmModule.forFeature([Tenants, TenantEndpointMapping]), AuthModule], // 👈 Required for InjectRepository(Tenants)
+  providers: [TenantService, TenantRepository, TenantEndpointRepository],
   controllers: [TenantController],
-  exports: [TenantRepository], // 👈 Optional — export if used in other modules
+  exports: [TenantRepository, TenantEndpointRepository], // 👈 Optional — export if used in other modules
 })
 export class TenantModule {}

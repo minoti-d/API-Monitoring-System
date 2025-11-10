@@ -36,3 +36,18 @@ export class PostApiEndpoints {
      @MaxLength(200)
      description!: string;
 }
+
+export class DeleteEndpoint {
+    @ApiProperty({
+        example: 'abc.com'
+    })
+    @IsString()
+    endpoint!: string
+
+    @ApiProperty({
+        example: 'GET',
+        enum: MethodEnum
+    })
+    @IsEnum(MethodEnum, { message: 'method must be one of GET, POST, PUT, DELETE' })
+    method!: MethodEnum
+}
