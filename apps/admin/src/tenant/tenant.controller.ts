@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Post, Req, UseGuards } from '@nestjs/common';
-import { ApiBody, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiResponse } from '@nestjs/swagger';
 // import { RegsiterDto } from '@libs/dtos/regsiter.dto';
 // import { RegsiterDto } from '@apps/admin/libs/dtos/regsiter.dto';
 import { RegisterReqDto, RegisterResDto, RegsiterDto } from '../../libs/dtos/regsiter.dto';
@@ -7,6 +7,7 @@ import { TenantService } from './tenant.service';
 import { DeleteEndpoint, PostApiEndpoints } from '../../libs/dtos/tenant.dto';
 import {AuthGuard} from '@nestjs/passport'
 import { AuthenticatedRequest } from '../../libs/common/types/authenticated-request.type';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 // import { SourceTextModule } from 'node:vm';
 
 @Controller('tenant')
@@ -56,30 +57,32 @@ export class TenantController {
         return await this.tenantService.getAllTenants();
       }
 
+    @ApiBearerAuth('access-token')
     @ApiResponse({
       status: 200,
       description: 'Register API Endpoint'
     })
+    @UseGuards(JwtAuthGuard)
     @Post('register-endpoint')
-    @UseGuards(AuthGuard('jwt'))
     async regitserAPIEndpoint(@Body() dto: PostApiEndpoints, @Req() req: AuthenticatedRequest) {
       try {
-        return await this.tenantService.persistAPIEndpoint(dto, req.user.tenant_id);
+        return await this.tenantService.persistAPIEndpoint(dto, req.user.tenantId);
       }
       catch(error) {
         return {success: false}
       }
     }
 
+    @ApiBearerAuth('access-token')
     @ApiResponse({
       status: 200,
       description: 'Delete Endpoint'
     })
-    @Delete('delete-endpoint')
     @UseGuards(AuthGuard('jwt'))
+    @Delete('delete-endpoint')
     async deleteEndPoint(@Body() dto: DeleteEndpoint, @Req() req: AuthenticatedRequest) {
       try {
-        this.tenantService.deleteEndpoint(dto, req.user.tenant_id);
+        this.tenantService.deleteEndpoint(dto, req.user.tenantId);
 
         return {success: true}
       } catch(error) {

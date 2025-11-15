@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Tenants } from '../../libs/db/entity/tenant.entity';
 import { TenantRepository } from '../../libs/db/repository/tenant.repository';
@@ -9,7 +9,7 @@ import { TenantEndpointMapping } from '../../libs/db/entity/tenant-endpoint-mapp
 import { AuthModule } from '../auth/auth.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Tenants, TenantEndpointMapping]), AuthModule], // 👈 Required for InjectRepository(Tenants)
+  imports: [TypeOrmModule.forFeature([Tenants, TenantEndpointMapping]), forwardRef(() => AuthModule)], // 👈 Required for InjectRepository(Tenants)
   providers: [TenantService, TenantRepository, TenantEndpointRepository],
   controllers: [TenantController],
   exports: [TenantRepository, TenantEndpointRepository], // 👈 Optional — export if used in other modules
